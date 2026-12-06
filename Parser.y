@@ -39,6 +39,9 @@ import Lexer
     'Bool'  { TokTBool }
     '='     { TokAssign }
     'in'    { TokIn }
+    ','     { TokComma }
+    'fst'   { TokFst }
+    'snd'   { TokSnd }
 
 
 %right '.' 'else' 'in'
@@ -52,7 +55,7 @@ import Lexer
 %left '<='
 %left '+' '-'
 %left '*' '/'
-%left '!'
+%left '!' 'fst' 'snd'
 %right '->'
 %nonassoc num var 'true' 'false' '(' 'lam' 'if' 'let'
 %left APP
@@ -81,11 +84,15 @@ Exp : num               { Num $1 }
     | 'lam' var ':' Ty '.' Exp   { Lam $2 $4 $6 }
     | Exp Exp %prec APP          { App $1 $2 }
     | 'let' var '=' Exp 'in' Exp   { Let $2 $4 $6 }
+    | '(' Exp ',' Exp ')'   { Tuple $2 $4 }
+    | 'fst' Exp             { Fst $2 }
+    | 'snd' Exp             { Snd $2 }
     
 Ty : 'Int'          { TInt }
    | 'Bool'         { TBool }
    | Ty '->' Ty     { TFun $1 $3 }
    | '(' Ty ')'     { $2 }
+   | '(' Ty ',' Ty ')'  { TTuple $2 $4 }
 
 { 
 parseError :: [Token] -> a 

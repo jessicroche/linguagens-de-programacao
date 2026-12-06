@@ -53,6 +53,24 @@ inferType ctx (Let x e1 e2) = do
     t1 <- inferType ctx e1
     inferType ((x, t1) : ctx) e2      
 
+-- TUPLAS
+inferType ctx (Tuple e1 e2) = do
+    t1 <- inferType ctx e1
+    t2 <- inferType ctx e2
+    Right (TTuple t1 t2)
+
+inferType ctx (Fst e) = do
+    t <- inferType ctx e
+    case t of
+      TTuple t1 _ -> Right t1
+      _           -> Left "Erro: fst exige uma tupla"
+
+inferType ctx (Snd e) = do
+    t <- inferType ctx e
+    case t of
+      TTuple _ t2 -> Right t2
+      _           -> Left "Erro: snd exige uma tupla"
+
     
 typecheck :: Expr -> Expr 
 typecheck e = case inferType [] e of 

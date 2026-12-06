@@ -34,6 +34,10 @@ data Token = TokNum Int
            | TokTBool
            | TokIn
            | TokAssign
+           | TokComma
+           | TokFst
+           | TokSnd
+
 
            deriving (Show, Eq)
 
@@ -57,12 +61,17 @@ data Expr = Num Int
           | MaiorIgual Expr Expr
           | MenorIgual Expr Expr
           | Let Id Expr Expr
+          | Tuple Expr Expr
+          | Fst Expr
+          | Snd Expr
 
           deriving (Show, Eq)
 
 data Ty = TInt
         | TBool
         | TFun Ty Ty
+        | TTuple Ty Ty
+
         deriving (Show, Eq)
 
 lexer :: String -> [Token]
@@ -76,6 +85,7 @@ lexer ('-':cs) = TokSub : lexer cs
 lexer ('/':cs) = TokDiv : lexer cs
 lexer (':':cs) = TokColon : lexer cs
 lexer ('.':cs) = TokDot : lexer cs 
+lexer (',':cs) = TokComma : lexer cs
 lexer ('=':'=':cs) = TokEqual : lexer cs
 lexer ('=':cs) = TokAssign : lexer cs     
 lexer ('!':'=':cs) = TokDiff : lexer cs
@@ -107,6 +117,8 @@ lexId cs = case span isAlphaNum cs of
               ("false", rest) -> TokFalse : lexer rest
               ("Int", rest)   -> TokTInt : lexer rest
               ("Bool", rest)  -> TokTBool : lexer rest
+              ("fst", rest)   -> TokFst : lexer rest
+              ("snd", rest)   -> TokSnd : lexer rest
               (name, rest)    -> TokVar name : lexer rest
 
 -- App (Lam "x" (Sum(Var "x") (Num 2)))(Num 10)

@@ -27,6 +27,9 @@ subst (And e1 e2 ) x v = And (subst e1 x v ) (subst e2 x v)
 subst (Let y e1 e2) x v
           | x == y      = Let y (subst e1 x v) e2
           | otherwise   = Let y (subst e1 x v) (subst e2 x v)
+subst (Tuple e1 e2) x v = Tuple (subst e1 x v) (subst e2 x v)
+subst (Fst e1) x v = Fst (subst e1 x v)
+subst (Snd e1) x v = Snd (subst e1 x v)
 
 subst e _ _ = e
 
@@ -45,6 +48,13 @@ eval (Sub e1 e2) =
     let v1 = eval e1 
         v2 = eval e2 
       in v1 - v2 
+
+isValue :: Expr -> Bool
+isValue (Num _) = True
+isValue (Boolean _) = True
+isValue (Lam _ _ _) = True
+isValue (Tuple e1 e2) = isValue e1 && isValue e2
+isValue _ = False
 
 -- STEPS
 step :: Expr -> Expr
@@ -172,6 +182,21 @@ step (App (Lam x t body) arg) = subst body x arg
 step (App e1 e2) = App (step e1) e2
 
 step (Let x e1 e2) = subst e2 x e1
+
+
+-- TUPLA
+step (Tuple e1 e2)
+    | not (isValue e1) = Tuple (step e1) e2
+    | not (isValue e2) = Tuple e1 (step e2)
+
+step (Fst (Tuple e1 e2))
+    | isValue e1 && isValue e2 = e1
+step (Fst e) = Fst (step e)
+
+step (Snd (Tuple e1 e2))
+    | isValue e1 && isValue e2 = e2
+step (Snd e) = Snd (step e)
+
 step e = e
 
 execute :: Expr -> [Expr]
