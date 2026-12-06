@@ -24,6 +24,9 @@ subst (MenorIgual e1 e2 ) x v = MenorIgual (subst e1 x v ) (subst e2 x v)
 subst (Not e1) x v = Not(subst e1 x v )
 subst (Or e1 e2 ) x v = Or (subst e1 x v ) (subst e2 x v)
 subst (And e1 e2 ) x v = And (subst e1 x v ) (subst e2 x v)
+subst (Let y e1 e2) x v
+          | x == y      = Let y (subst e1 x v) e2
+          | otherwise   = Let y (subst e1 x v) (subst e2 x v)
 
 subst e _ _ = e
 
@@ -168,6 +171,7 @@ step(If e1 e2 e3) =
 step (App (Lam x t body) arg) = subst body x arg
 step (App e1 e2) = App (step e1) e2
 
+step (Let x e1 e2) = subst e2 x e1
 step e = e
 
 execute :: Expr -> [Expr]

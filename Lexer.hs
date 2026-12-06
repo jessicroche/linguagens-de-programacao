@@ -1,7 +1,6 @@
 module Lexer where 
 
 import Data.Char (isDigit, isSpace, isAlpha, isAlphaNum)
-import Data.Char (isDigit, isSpace)
 type Id =  String
 
 data Token = TokNum Int 
@@ -33,6 +32,8 @@ data Token = TokNum Int
            | TokArrow
            | TokTInt
            | TokTBool
+           | TokIn
+           | TokAssign
 
            deriving (Show, Eq)
 
@@ -55,6 +56,7 @@ data Expr = Num Int
           | Menor Expr Expr
           | MaiorIgual Expr Expr
           | MenorIgual Expr Expr
+          | Let Id Expr Expr
 
           deriving (Show, Eq)
 
@@ -75,6 +77,7 @@ lexer ('/':cs) = TokDiv : lexer cs
 lexer (':':cs) = TokColon : lexer cs
 lexer ('.':cs) = TokDot : lexer cs 
 lexer ('=':'=':cs) = TokEqual : lexer cs
+lexer ('=':cs) = TokAssign : lexer cs     
 lexer ('!':'=':cs) = TokDiff : lexer cs
 lexer ('&':'&':cs) = TokAnd : lexer cs
 lexer ('|':'|':cs) = TokOr : lexer cs
@@ -95,6 +98,8 @@ lexNum cs = case span isDigit cs of
 lexId :: String -> [Token]
 lexId cs = case span isAlphaNum cs of
               ("lam", rest)   -> TokLam : lexer rest
+              ("let", rest)   -> TokLet : lexer rest
+              ("in", rest)    -> TokIn : lexer rest
               ("if", rest)    -> TokIf : lexer rest
               ("then", rest)  -> TokThen : lexer rest
               ("else", rest)  -> TokElse : lexer rest

@@ -48,7 +48,15 @@ inferType ctx (App e1 e2) = do
                           else Left "Erro: argumento com tipo errado"
       _ -> Left "Erro: só é possível aplicar uma função"
 
+-- LET
+inferType ctx (Let x e1 e2) = do
+    t1 <- inferType ctx e1
+    inferType ((x, t1) : ctx) e2      
+
+    
 typecheck :: Expr -> Expr 
 typecheck e = case inferType [] e of 
                 Right _  -> e 
                 Left err -> error ("Type error: " ++ err)
+
+       

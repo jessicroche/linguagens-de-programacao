@@ -37,9 +37,11 @@ import Lexer
     '->'    { TokArrow }
     'Int'   { TokTInt }
     'Bool'  { TokTBool }
+    '='     { TokAssign }
+    'in'    { TokIn }
 
 
-%right '.' 'else'
+%right '.' 'else' 'in'
 %left '||'
 %left '&&'
 %left '=='
@@ -52,7 +54,7 @@ import Lexer
 %left '*' '/'
 %left '!'
 %right '->'
-%nonassoc num var 'true' 'false' '(' 'lam' 'if'
+%nonassoc num var 'true' 'false' '(' 'lam' 'if' 'let'
 %left APP
 
 %% 
@@ -78,6 +80,7 @@ Exp : num               { Num $1 }
     | var { Var $1 }
     | 'lam' var ':' Ty '.' Exp   { Lam $2 $4 $6 }
     | Exp Exp %prec APP          { App $1 $2 }
+    | 'let' var '=' Exp 'in' Exp   { Let $2 $4 $6 }
     
 Ty : 'Int'          { TInt }
    | 'Bool'         { TBool }
