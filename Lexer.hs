@@ -1,5 +1,6 @@
 module Lexer where 
 
+import Data.Char (isDigit, isSpace, isAlpha, isAlphaNum)
 import Data.Char (isDigit, isSpace)
 type Id =  String
 
@@ -27,6 +28,12 @@ data Token = TokNum Int
            | TokVar String
            | TokLam
            | TokLet
+           | TokColon
+           | TokDot
+           | TokArrow
+           | TokTInt
+           | TokTBool
+
            deriving (Show, Eq)
 
 data Expr = Num Int 
@@ -62,24 +69,40 @@ lexer ('+':cs) = TokSum : lexer cs
 lexer ('*':cs) = TokMult : lexer cs
 lexer ('(':cs) = TokOpenPar : lexer cs
 lexer (')':cs) = TokClosePar : lexer cs
+lexer ('-':'>':cs) = TokArrow : lexer cs
 lexer ('-':cs) = TokSub : lexer cs
 lexer ('/':cs) = TokDiv : lexer cs
+lexer (':':cs) = TokColon : lexer cs
+lexer ('.':cs) = TokDot : lexer cs 
 lexer ('=':'=':cs) = TokEqual : lexer cs
 lexer ('!':'=':cs) = TokDiff : lexer cs
 lexer ('&':'&':cs) = TokAnd : lexer cs
 lexer ('|':'|':cs) = TokOr : lexer cs
-lexer ('>':cs) = TokMaior : lexer cs
-lexer ('<':cs) = TokMenor : lexer cs
 lexer ('<':'=':cs) = TokMenorIgual : lexer cs
 lexer ('>':'=':cs) = TokMaiorIgual : lexer cs
+lexer ('>':cs) = TokMaior : lexer cs
+lexer ('<':cs) = TokMenor : lexer cs
 lexer ('!':cs) = TokNot : lexer cs
 lexer (c:cs) | isSpace c = lexer cs 
              | isDigit c = lexNum (c:cs)
+             | isAlpha c = lexId (c:cs) 
              | otherwise = error ("Erro lexico: caracter invalido '" ++ [c] ++ "'")
 
 lexNum :: String -> [Token]
 lexNum cs = case span isDigit cs of 
               (numStr, rest) -> TokNum (read numStr) : lexer rest 
+
+lexId :: String -> [Token]
+lexId cs = case span isAlphaNum cs of
+              ("lam", rest)   -> TokLam : lexer rest
+              ("if", rest)    -> TokIf : lexer rest
+              ("then", rest)  -> TokThen : lexer rest
+              ("else", rest)  -> TokElse : lexer rest
+              ("true", rest)  -> TokTrue : lexer rest
+              ("false", rest) -> TokFalse : lexer rest
+              ("Int", rest)   -> TokTInt : lexer rest
+              ("Bool", rest)  -> TokTBool : lexer rest
+              (name, rest)    -> TokVar name : lexer rest
 
 -- App (Lam "x" (Sum(Var "x") (Num 2)))(Num 10)
 -- subst( Sum (Var "x") (Num 2) "x") (Num 10)

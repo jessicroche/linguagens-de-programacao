@@ -1,230 +1,1019 @@
 {-# OPTIONS_GHC -w #-}
-{-# LANGUAGE CPP #-}
-{-# LANGUAGE MagicHash #-}
-{-# LANGUAGE BangPatterns #-}
-{-# LANGUAGE TypeSynonymInstances #-}
-{-# LANGUAGE FlexibleInstances #-}
-{-# LANGUAGE PatternGuards #-}
-{-# LANGUAGE NoStrictData #-}
-{-# LANGUAGE UnboxedTuples #-}
-{-# LANGUAGE PartialTypeSignatures #-}
 module Parser where
 import Lexer
-import qualified Control.Monad as Happy_Prelude
-import qualified Data.Bool as Happy_Prelude
-import qualified Data.Function as Happy_Prelude
-import qualified Data.Int as Happy_Prelude
-import qualified Data.List as Happy_Prelude
-import qualified Data.Maybe as Happy_Prelude
-import qualified Data.String as Happy_Prelude
-import qualified Data.Tuple as Happy_Prelude
-import qualified GHC.Err as Happy_Prelude
-import qualified GHC.Num as Happy_Prelude
-import qualified Text.Show as Happy_Prelude
 import qualified Data.Array as Happy_Data_Array
 import qualified Data.Bits as Bits
-import qualified GHC.Exts as Happy_GHC_Exts
 import Control.Applicative(Applicative(..))
 import Control.Monad (ap)
 
--- parser produced by Happy Version 2.1.7
+-- parser produced by Happy Version 1.19.12
 
-data HappyAbsSyn t5
-        = HappyTerminal (Token)
-        | HappyErrorToken Happy_Prelude.Int
-        | HappyAbsSyn5 t5
+data HappyAbsSyn t4 t5
+	= HappyTerminal (Token)
+	| HappyErrorToken Int
+	| HappyAbsSyn4 t4
+	| HappyAbsSyn5 t5
 
-{-# NOINLINE happyTokenStrings #-}
-happyTokenStrings = ["num","'+'","'*'","'('","')'","'-'","'/'","%eof"]
+happyExpList :: Happy_Data_Array.Array Int Int
+happyExpList = Happy_Data_Array.listArray (0,347) ([288,3888,256,0,0,0,49152,32763,30,18,243,144,1944,1152,15552,0,0,0,0,0,0,0,0,256,0,16384,56832,63487,36864,36864,32775,65535,60,0,0,288,3888,2304,31104,18432,52224,16387,24578,30,18,243,144,1944,1152,15552,9216,58880,8193,12289,15,32777,121,72,972,576,7776,56832,62208,61440,40198,32775,57399,60,49596,487,32224,3903,61184,31225,30720,53187,49155,32347,30,18,243,1232,1944,1152,15552,13312,58881,1,0,0,32777,121,64,49152,0,32768,4097,0,48,0,0,0,0,65468,503,288,3888,4096,0,18436,52224,3,2,1536,0,2048,65264,1951,0,0,48128,59391,1,0
+	])
 
-happyActOffsets :: HappyAddr
-happyActOffsets = HappyA# "\x12\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\xfe\xff\xff\xff\x12\x00\x00\x00\x05\x00\x00\x00\x12\x00\x00\x00\x12\x00\x00\x00\x12\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00\x0b\x00\x00\x00\xfc\xff\xff\xff\x0a\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"#
+{-# NOINLINE happyExpListPerState #-}
+happyExpListPerState st =
+    token_strs_expected
+  where token_strs = ["error","%dummy","%start_parser","Exp","Ty","num","'+'","'*'","'('","')'","'-'","'/'","'=='","'!='","'&&'","'||'","'>'","'>='","'<'","'<='","'!'","'if'","'then'","'else'","'true'","'false'","var","'lam'","'let'","':'","'.'","'->'","'Int'","'Bool'","%eof"]
+        bit_start = st * 35
+        bit_end = (st + 1) * 35
+        read_bit = readArrayBit happyExpList
+        bits = map read_bit [bit_start..bit_end - 1]
+        bits_indexed = zip bits [0..34]
+        token_strs_expected = concatMap f bits_indexed
+        f (False, _) = []
+        f (True, nr) = [token_strs !! nr]
 
-happyGotoOffsets :: HappyAddr
-happyGotoOffsets = HappyA# "\x10\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x15\x00\x00\x00\x00\x00\x00\x00\x16\x00\x00\x00\x18\x00\x00\x00\x19\x00\x00\x00\x1a\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"#
+action_0 (6) = happyShift action_2
+action_0 (9) = happyShift action_4
+action_0 (21) = happyShift action_5
+action_0 (22) = happyShift action_6
+action_0 (25) = happyShift action_7
+action_0 (26) = happyShift action_8
+action_0 (27) = happyShift action_9
+action_0 (28) = happyShift action_10
+action_0 (4) = happyGoto action_3
+action_0 _ = happyFail (happyExpListPerState 0)
 
-happyDefActions :: HappyAddr
-happyDefActions = HappyA# "\x00\x00\x00\x00\x00\x00\x00\x00\xfe\xff\xff\xff\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xfa\xff\xff\xff\xfb\xff\xff\xff\xfc\xff\xff\xff\xfd\xff\xff\xff\xf9\xff\xff\xff"#
+action_1 (6) = happyShift action_2
+action_1 _ = happyFail (happyExpListPerState 1)
 
-happyCheck :: HappyAddr
-happyCheck = HappyA# "\xff\xff\xff\xff\x03\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x08\x00\x00\x00\x07\x00\x00\x00\x08\x00\x00\x00\x09\x00\x00\x00\x03\x00\x00\x00\x04\x00\x00\x00\xff\xff\xff\xff\x06\x00\x00\x00\x07\x00\x00\x00\x08\x00\x00\x00\x04\x00\x00\x00\x04\x00\x00\x00\x00\x00\x00\x00\x07\x00\x00\x00\x08\x00\x00\x00\x08\x00\x00\x00\x02\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x05\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff"#
+action_2 _ = happyReduce_1
 
-happyTable :: HappyAddr
-happyTable = HappyA# "\x00\x00\x00\x00\x07\x00\x00\x00\x08\x00\x00\x00\x03\x00\x00\x00\x0a\x00\x00\x00\x09\x00\x00\x00\x0a\x00\x00\x00\xff\xff\xff\xff\x07\x00\x00\x00\x08\x00\x00\x00\x00\x00\x00\x00\x0f\x00\x00\x00\x09\x00\x00\x00\x0a\x00\x00\x00\x08\x00\x00\x00\x08\x00\x00\x00\x03\x00\x00\x00\x09\x00\x00\x00\x0a\x00\x00\x00\x0a\x00\x00\x00\x03\x00\x00\x00\x05\x00\x00\x00\x0d\x00\x00\x00\x05\x00\x00\x00\x0c\x00\x00\x00\x0b\x00\x00\x00\x0a\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"#
+action_3 (6) = happyShift action_2
+action_3 (7) = happyShift action_16
+action_3 (8) = happyShift action_17
+action_3 (9) = happyShift action_4
+action_3 (11) = happyShift action_18
+action_3 (12) = happyShift action_19
+action_3 (13) = happyShift action_20
+action_3 (14) = happyShift action_21
+action_3 (15) = happyShift action_22
+action_3 (16) = happyShift action_23
+action_3 (17) = happyShift action_24
+action_3 (18) = happyShift action_25
+action_3 (19) = happyShift action_26
+action_3 (20) = happyShift action_27
+action_3 (21) = happyShift action_5
+action_3 (22) = happyShift action_6
+action_3 (25) = happyShift action_7
+action_3 (26) = happyShift action_8
+action_3 (27) = happyShift action_9
+action_3 (28) = happyShift action_10
+action_3 (35) = happyAccept
+action_3 (4) = happyGoto action_15
+action_3 _ = happyFail (happyExpListPerState 3)
 
-happyReduceArr = Happy_Data_Array.array (1, 6) [
-        (1 , happyReduce_1),
-        (2 , happyReduce_2),
-        (3 , happyReduce_3),
-        (4 , happyReduce_4),
-        (5 , happyReduce_5),
-        (6 , happyReduce_6)
-        ]
+action_4 (6) = happyShift action_2
+action_4 (9) = happyShift action_4
+action_4 (21) = happyShift action_5
+action_4 (22) = happyShift action_6
+action_4 (25) = happyShift action_7
+action_4 (26) = happyShift action_8
+action_4 (27) = happyShift action_9
+action_4 (28) = happyShift action_10
+action_4 (4) = happyGoto action_14
+action_4 _ = happyFail (happyExpListPerState 4)
 
-happyRuleArr :: HappyAddr
-happyRuleArr = HappyA# "\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00"#
+action_5 (6) = happyShift action_2
+action_5 (9) = happyShift action_4
+action_5 (21) = happyShift action_5
+action_5 (22) = happyShift action_6
+action_5 (25) = happyShift action_7
+action_5 (26) = happyShift action_8
+action_5 (27) = happyShift action_9
+action_5 (28) = happyShift action_10
+action_5 (4) = happyGoto action_13
+action_5 _ = happyFail (happyExpListPerState 5)
 
-happyCatchStates :: [Happy_Prelude.Int]
-happyCatchStates = []
+action_6 (6) = happyShift action_2
+action_6 (9) = happyShift action_4
+action_6 (21) = happyShift action_5
+action_6 (22) = happyShift action_6
+action_6 (25) = happyShift action_7
+action_6 (26) = happyShift action_8
+action_6 (27) = happyShift action_9
+action_6 (28) = happyShift action_10
+action_6 (4) = happyGoto action_12
+action_6 _ = happyFail (happyExpListPerState 6)
 
-happy_n_terms = 10 :: Happy_Prelude.Int
-happy_n_nonterms = 1 :: Happy_Prelude.Int
+action_7 _ = happyReduce_17
 
-happy_n_starts = 1 :: Happy_Prelude.Int
+action_8 _ = happyReduce_18
 
-happyReduce_1 = happySpecReduce_1  0# happyReduction_1
+action_9 _ = happyReduce_19
+
+action_10 (27) = happyShift action_11
+action_10 _ = happyFail (happyExpListPerState 10)
+
+action_11 (30) = happyShift action_42
+action_11 _ = happyFail (happyExpListPerState 11)
+
+action_12 (6) = happyShift action_2
+action_12 (7) = happyShift action_16
+action_12 (8) = happyShift action_17
+action_12 (9) = happyShift action_4
+action_12 (11) = happyShift action_18
+action_12 (12) = happyShift action_19
+action_12 (13) = happyShift action_20
+action_12 (14) = happyShift action_21
+action_12 (15) = happyShift action_22
+action_12 (16) = happyShift action_23
+action_12 (17) = happyShift action_24
+action_12 (18) = happyShift action_25
+action_12 (19) = happyShift action_26
+action_12 (20) = happyShift action_27
+action_12 (21) = happyShift action_5
+action_12 (22) = happyShift action_6
+action_12 (23) = happyShift action_41
+action_12 (25) = happyShift action_7
+action_12 (26) = happyShift action_8
+action_12 (27) = happyShift action_9
+action_12 (28) = happyShift action_10
+action_12 (4) = happyGoto action_15
+action_12 _ = happyFail (happyExpListPerState 12)
+
+action_13 (6) = happyShift action_2
+action_13 (9) = happyShift action_4
+action_13 (22) = happyShift action_6
+action_13 (25) = happyShift action_7
+action_13 (26) = happyShift action_8
+action_13 (27) = happyShift action_9
+action_13 (28) = happyShift action_10
+action_13 (4) = happyGoto action_15
+action_13 _ = happyReduce_9
+
+action_14 (6) = happyShift action_2
+action_14 (7) = happyShift action_16
+action_14 (8) = happyShift action_17
+action_14 (9) = happyShift action_4
+action_14 (10) = happyShift action_40
+action_14 (11) = happyShift action_18
+action_14 (12) = happyShift action_19
+action_14 (13) = happyShift action_20
+action_14 (14) = happyShift action_21
+action_14 (15) = happyShift action_22
+action_14 (16) = happyShift action_23
+action_14 (17) = happyShift action_24
+action_14 (18) = happyShift action_25
+action_14 (19) = happyShift action_26
+action_14 (20) = happyShift action_27
+action_14 (21) = happyShift action_5
+action_14 (22) = happyShift action_6
+action_14 (25) = happyShift action_7
+action_14 (26) = happyShift action_8
+action_14 (27) = happyShift action_9
+action_14 (28) = happyShift action_10
+action_14 (4) = happyGoto action_15
+action_14 _ = happyFail (happyExpListPerState 14)
+
+action_15 (4) = happyGoto action_15
+action_15 _ = happyReduce_21
+
+action_16 (6) = happyShift action_2
+action_16 (9) = happyShift action_4
+action_16 (21) = happyShift action_5
+action_16 (22) = happyShift action_6
+action_16 (25) = happyShift action_7
+action_16 (26) = happyShift action_8
+action_16 (27) = happyShift action_9
+action_16 (28) = happyShift action_10
+action_16 (4) = happyGoto action_39
+action_16 _ = happyFail (happyExpListPerState 16)
+
+action_17 (6) = happyShift action_2
+action_17 (9) = happyShift action_4
+action_17 (21) = happyShift action_5
+action_17 (22) = happyShift action_6
+action_17 (25) = happyShift action_7
+action_17 (26) = happyShift action_8
+action_17 (27) = happyShift action_9
+action_17 (28) = happyShift action_10
+action_17 (4) = happyGoto action_38
+action_17 _ = happyFail (happyExpListPerState 17)
+
+action_18 (6) = happyShift action_2
+action_18 (9) = happyShift action_4
+action_18 (21) = happyShift action_5
+action_18 (22) = happyShift action_6
+action_18 (25) = happyShift action_7
+action_18 (26) = happyShift action_8
+action_18 (27) = happyShift action_9
+action_18 (28) = happyShift action_10
+action_18 (4) = happyGoto action_37
+action_18 _ = happyFail (happyExpListPerState 18)
+
+action_19 (6) = happyShift action_2
+action_19 (9) = happyShift action_4
+action_19 (21) = happyShift action_5
+action_19 (22) = happyShift action_6
+action_19 (25) = happyShift action_7
+action_19 (26) = happyShift action_8
+action_19 (27) = happyShift action_9
+action_19 (28) = happyShift action_10
+action_19 (4) = happyGoto action_36
+action_19 _ = happyFail (happyExpListPerState 19)
+
+action_20 (6) = happyShift action_2
+action_20 (9) = happyShift action_4
+action_20 (21) = happyShift action_5
+action_20 (22) = happyShift action_6
+action_20 (25) = happyShift action_7
+action_20 (26) = happyShift action_8
+action_20 (27) = happyShift action_9
+action_20 (28) = happyShift action_10
+action_20 (4) = happyGoto action_35
+action_20 _ = happyFail (happyExpListPerState 20)
+
+action_21 (6) = happyShift action_2
+action_21 (9) = happyShift action_4
+action_21 (21) = happyShift action_5
+action_21 (22) = happyShift action_6
+action_21 (25) = happyShift action_7
+action_21 (26) = happyShift action_8
+action_21 (27) = happyShift action_9
+action_21 (28) = happyShift action_10
+action_21 (4) = happyGoto action_34
+action_21 _ = happyFail (happyExpListPerState 21)
+
+action_22 (6) = happyShift action_2
+action_22 (9) = happyShift action_4
+action_22 (21) = happyShift action_5
+action_22 (22) = happyShift action_6
+action_22 (25) = happyShift action_7
+action_22 (26) = happyShift action_8
+action_22 (27) = happyShift action_9
+action_22 (28) = happyShift action_10
+action_22 (4) = happyGoto action_33
+action_22 _ = happyFail (happyExpListPerState 22)
+
+action_23 (6) = happyShift action_2
+action_23 (9) = happyShift action_4
+action_23 (21) = happyShift action_5
+action_23 (22) = happyShift action_6
+action_23 (25) = happyShift action_7
+action_23 (26) = happyShift action_8
+action_23 (27) = happyShift action_9
+action_23 (28) = happyShift action_10
+action_23 (4) = happyGoto action_32
+action_23 _ = happyFail (happyExpListPerState 23)
+
+action_24 (6) = happyShift action_2
+action_24 (9) = happyShift action_4
+action_24 (21) = happyShift action_5
+action_24 (22) = happyShift action_6
+action_24 (25) = happyShift action_7
+action_24 (26) = happyShift action_8
+action_24 (27) = happyShift action_9
+action_24 (28) = happyShift action_10
+action_24 (4) = happyGoto action_31
+action_24 _ = happyFail (happyExpListPerState 24)
+
+action_25 (6) = happyShift action_2
+action_25 (9) = happyShift action_4
+action_25 (21) = happyShift action_5
+action_25 (22) = happyShift action_6
+action_25 (25) = happyShift action_7
+action_25 (26) = happyShift action_8
+action_25 (27) = happyShift action_9
+action_25 (28) = happyShift action_10
+action_25 (4) = happyGoto action_30
+action_25 _ = happyFail (happyExpListPerState 25)
+
+action_26 (6) = happyShift action_2
+action_26 (9) = happyShift action_4
+action_26 (21) = happyShift action_5
+action_26 (22) = happyShift action_6
+action_26 (25) = happyShift action_7
+action_26 (26) = happyShift action_8
+action_26 (27) = happyShift action_9
+action_26 (28) = happyShift action_10
+action_26 (4) = happyGoto action_29
+action_26 _ = happyFail (happyExpListPerState 26)
+
+action_27 (6) = happyShift action_2
+action_27 (9) = happyShift action_4
+action_27 (21) = happyShift action_5
+action_27 (22) = happyShift action_6
+action_27 (25) = happyShift action_7
+action_27 (26) = happyShift action_8
+action_27 (27) = happyShift action_9
+action_27 (28) = happyShift action_10
+action_27 (4) = happyGoto action_28
+action_27 _ = happyFail (happyExpListPerState 27)
+
+action_28 (6) = happyShift action_2
+action_28 (7) = happyShift action_16
+action_28 (8) = happyShift action_17
+action_28 (9) = happyShift action_4
+action_28 (11) = happyShift action_18
+action_28 (12) = happyShift action_19
+action_28 (21) = happyShift action_5
+action_28 (22) = happyShift action_6
+action_28 (25) = happyShift action_7
+action_28 (26) = happyShift action_8
+action_28 (27) = happyShift action_9
+action_28 (28) = happyShift action_10
+action_28 (4) = happyGoto action_15
+action_28 _ = happyReduce_15
+
+action_29 (6) = happyShift action_2
+action_29 (7) = happyShift action_16
+action_29 (8) = happyShift action_17
+action_29 (9) = happyShift action_4
+action_29 (11) = happyShift action_18
+action_29 (12) = happyShift action_19
+action_29 (18) = happyShift action_25
+action_29 (20) = happyShift action_27
+action_29 (21) = happyShift action_5
+action_29 (22) = happyShift action_6
+action_29 (25) = happyShift action_7
+action_29 (26) = happyShift action_8
+action_29 (27) = happyShift action_9
+action_29 (28) = happyShift action_10
+action_29 (4) = happyGoto action_15
+action_29 _ = happyReduce_13
+
+action_30 (6) = happyShift action_2
+action_30 (7) = happyShift action_16
+action_30 (8) = happyShift action_17
+action_30 (9) = happyShift action_4
+action_30 (11) = happyShift action_18
+action_30 (12) = happyShift action_19
+action_30 (20) = happyShift action_27
+action_30 (21) = happyShift action_5
+action_30 (22) = happyShift action_6
+action_30 (25) = happyShift action_7
+action_30 (26) = happyShift action_8
+action_30 (27) = happyShift action_9
+action_30 (28) = happyShift action_10
+action_30 (4) = happyGoto action_15
+action_30 _ = happyReduce_14
+
+action_31 (6) = happyShift action_2
+action_31 (7) = happyShift action_16
+action_31 (8) = happyShift action_17
+action_31 (9) = happyShift action_4
+action_31 (11) = happyShift action_18
+action_31 (12) = happyShift action_19
+action_31 (18) = happyShift action_25
+action_31 (19) = happyShift action_26
+action_31 (20) = happyShift action_27
+action_31 (21) = happyShift action_5
+action_31 (22) = happyShift action_6
+action_31 (25) = happyShift action_7
+action_31 (26) = happyShift action_8
+action_31 (27) = happyShift action_9
+action_31 (28) = happyShift action_10
+action_31 (4) = happyGoto action_15
+action_31 _ = happyReduce_12
+
+action_32 (6) = happyShift action_2
+action_32 (7) = happyShift action_16
+action_32 (8) = happyShift action_17
+action_32 (9) = happyShift action_4
+action_32 (11) = happyShift action_18
+action_32 (12) = happyShift action_19
+action_32 (13) = happyShift action_20
+action_32 (14) = happyShift action_21
+action_32 (15) = happyShift action_22
+action_32 (17) = happyShift action_24
+action_32 (18) = happyShift action_25
+action_32 (19) = happyShift action_26
+action_32 (20) = happyShift action_27
+action_32 (21) = happyShift action_5
+action_32 (22) = happyShift action_6
+action_32 (25) = happyShift action_7
+action_32 (26) = happyShift action_8
+action_32 (27) = happyShift action_9
+action_32 (28) = happyShift action_10
+action_32 (4) = happyGoto action_15
+action_32 _ = happyReduce_10
+
+action_33 (6) = happyShift action_2
+action_33 (7) = happyShift action_16
+action_33 (8) = happyShift action_17
+action_33 (9) = happyShift action_4
+action_33 (11) = happyShift action_18
+action_33 (12) = happyShift action_19
+action_33 (13) = happyShift action_20
+action_33 (14) = happyShift action_21
+action_33 (17) = happyShift action_24
+action_33 (18) = happyShift action_25
+action_33 (19) = happyShift action_26
+action_33 (20) = happyShift action_27
+action_33 (21) = happyShift action_5
+action_33 (22) = happyShift action_6
+action_33 (25) = happyShift action_7
+action_33 (26) = happyShift action_8
+action_33 (27) = happyShift action_9
+action_33 (28) = happyShift action_10
+action_33 (4) = happyGoto action_15
+action_33 _ = happyReduce_8
+
+action_34 (6) = happyShift action_2
+action_34 (7) = happyShift action_16
+action_34 (8) = happyShift action_17
+action_34 (9) = happyShift action_4
+action_34 (11) = happyShift action_18
+action_34 (12) = happyShift action_19
+action_34 (17) = happyShift action_24
+action_34 (18) = happyShift action_25
+action_34 (19) = happyShift action_26
+action_34 (20) = happyShift action_27
+action_34 (21) = happyShift action_5
+action_34 (22) = happyShift action_6
+action_34 (25) = happyShift action_7
+action_34 (26) = happyShift action_8
+action_34 (27) = happyShift action_9
+action_34 (28) = happyShift action_10
+action_34 (4) = happyGoto action_15
+action_34 _ = happyReduce_11
+
+action_35 (6) = happyShift action_2
+action_35 (7) = happyShift action_16
+action_35 (8) = happyShift action_17
+action_35 (9) = happyShift action_4
+action_35 (11) = happyShift action_18
+action_35 (12) = happyShift action_19
+action_35 (14) = happyShift action_21
+action_35 (17) = happyShift action_24
+action_35 (18) = happyShift action_25
+action_35 (19) = happyShift action_26
+action_35 (20) = happyShift action_27
+action_35 (21) = happyShift action_5
+action_35 (22) = happyShift action_6
+action_35 (25) = happyShift action_7
+action_35 (26) = happyShift action_8
+action_35 (27) = happyShift action_9
+action_35 (28) = happyShift action_10
+action_35 (4) = happyGoto action_15
+action_35 _ = happyReduce_6
+
+action_36 (6) = happyShift action_2
+action_36 (9) = happyShift action_4
+action_36 (21) = happyShift action_5
+action_36 (22) = happyShift action_6
+action_36 (25) = happyShift action_7
+action_36 (26) = happyShift action_8
+action_36 (27) = happyShift action_9
+action_36 (28) = happyShift action_10
+action_36 (4) = happyGoto action_15
+action_36 _ = happyReduce_5
+
+action_37 (6) = happyShift action_2
+action_37 (8) = happyShift action_17
+action_37 (9) = happyShift action_4
+action_37 (12) = happyShift action_19
+action_37 (21) = happyShift action_5
+action_37 (22) = happyShift action_6
+action_37 (25) = happyShift action_7
+action_37 (26) = happyShift action_8
+action_37 (27) = happyShift action_9
+action_37 (28) = happyShift action_10
+action_37 (4) = happyGoto action_15
+action_37 _ = happyReduce_4
+
+action_38 (6) = happyShift action_2
+action_38 (9) = happyShift action_4
+action_38 (21) = happyShift action_5
+action_38 (22) = happyShift action_6
+action_38 (25) = happyShift action_7
+action_38 (26) = happyShift action_8
+action_38 (27) = happyShift action_9
+action_38 (28) = happyShift action_10
+action_38 (4) = happyGoto action_15
+action_38 _ = happyReduce_3
+
+action_39 (6) = happyShift action_2
+action_39 (8) = happyShift action_17
+action_39 (9) = happyShift action_4
+action_39 (12) = happyShift action_19
+action_39 (21) = happyShift action_5
+action_39 (22) = happyShift action_6
+action_39 (25) = happyShift action_7
+action_39 (26) = happyShift action_8
+action_39 (27) = happyShift action_9
+action_39 (28) = happyShift action_10
+action_39 (4) = happyGoto action_15
+action_39 _ = happyReduce_2
+
+action_40 _ = happyReduce_7
+
+action_41 (6) = happyShift action_2
+action_41 (9) = happyShift action_4
+action_41 (21) = happyShift action_5
+action_41 (22) = happyShift action_6
+action_41 (25) = happyShift action_7
+action_41 (26) = happyShift action_8
+action_41 (27) = happyShift action_9
+action_41 (28) = happyShift action_10
+action_41 (4) = happyGoto action_47
+action_41 _ = happyFail (happyExpListPerState 41)
+
+action_42 (9) = happyShift action_44
+action_42 (33) = happyShift action_45
+action_42 (34) = happyShift action_46
+action_42 (5) = happyGoto action_43
+action_42 _ = happyFail (happyExpListPerState 42)
+
+action_43 (31) = happyShift action_50
+action_43 (32) = happyShift action_51
+action_43 _ = happyFail (happyExpListPerState 43)
+
+action_44 (9) = happyShift action_44
+action_44 (33) = happyShift action_45
+action_44 (34) = happyShift action_46
+action_44 (5) = happyGoto action_49
+action_44 _ = happyFail (happyExpListPerState 44)
+
+action_45 _ = happyReduce_22
+
+action_46 _ = happyReduce_23
+
+action_47 (6) = happyShift action_2
+action_47 (7) = happyShift action_16
+action_47 (8) = happyShift action_17
+action_47 (9) = happyShift action_4
+action_47 (11) = happyShift action_18
+action_47 (12) = happyShift action_19
+action_47 (13) = happyShift action_20
+action_47 (14) = happyShift action_21
+action_47 (15) = happyShift action_22
+action_47 (16) = happyShift action_23
+action_47 (17) = happyShift action_24
+action_47 (18) = happyShift action_25
+action_47 (19) = happyShift action_26
+action_47 (20) = happyShift action_27
+action_47 (21) = happyShift action_5
+action_47 (22) = happyShift action_6
+action_47 (24) = happyShift action_48
+action_47 (25) = happyShift action_7
+action_47 (26) = happyShift action_8
+action_47 (27) = happyShift action_9
+action_47 (28) = happyShift action_10
+action_47 (4) = happyGoto action_15
+action_47 _ = happyFail (happyExpListPerState 47)
+
+action_48 (6) = happyShift action_2
+action_48 (9) = happyShift action_4
+action_48 (21) = happyShift action_5
+action_48 (22) = happyShift action_6
+action_48 (25) = happyShift action_7
+action_48 (26) = happyShift action_8
+action_48 (27) = happyShift action_9
+action_48 (28) = happyShift action_10
+action_48 (4) = happyGoto action_55
+action_48 _ = happyFail (happyExpListPerState 48)
+
+action_49 (10) = happyShift action_54
+action_49 (32) = happyShift action_51
+action_49 _ = happyFail (happyExpListPerState 49)
+
+action_50 (6) = happyShift action_2
+action_50 (9) = happyShift action_4
+action_50 (21) = happyShift action_5
+action_50 (22) = happyShift action_6
+action_50 (25) = happyShift action_7
+action_50 (26) = happyShift action_8
+action_50 (27) = happyShift action_9
+action_50 (28) = happyShift action_10
+action_50 (4) = happyGoto action_53
+action_50 _ = happyFail (happyExpListPerState 50)
+
+action_51 (9) = happyShift action_44
+action_51 (33) = happyShift action_45
+action_51 (34) = happyShift action_46
+action_51 (5) = happyGoto action_52
+action_51 _ = happyFail (happyExpListPerState 51)
+
+action_52 (32) = happyShift action_51
+action_52 _ = happyReduce_24
+
+action_53 (6) = happyShift action_2
+action_53 (7) = happyShift action_16
+action_53 (8) = happyShift action_17
+action_53 (9) = happyShift action_4
+action_53 (11) = happyShift action_18
+action_53 (12) = happyShift action_19
+action_53 (13) = happyShift action_20
+action_53 (14) = happyShift action_21
+action_53 (15) = happyShift action_22
+action_53 (16) = happyShift action_23
+action_53 (17) = happyShift action_24
+action_53 (18) = happyShift action_25
+action_53 (19) = happyShift action_26
+action_53 (20) = happyShift action_27
+action_53 (21) = happyShift action_5
+action_53 (22) = happyShift action_6
+action_53 (25) = happyShift action_7
+action_53 (26) = happyShift action_8
+action_53 (27) = happyShift action_9
+action_53 (28) = happyShift action_10
+action_53 (4) = happyGoto action_15
+action_53 _ = happyReduce_20
+
+action_54 _ = happyReduce_25
+
+action_55 (6) = happyShift action_2
+action_55 (7) = happyShift action_16
+action_55 (8) = happyShift action_17
+action_55 (9) = happyShift action_4
+action_55 (11) = happyShift action_18
+action_55 (12) = happyShift action_19
+action_55 (13) = happyShift action_20
+action_55 (14) = happyShift action_21
+action_55 (15) = happyShift action_22
+action_55 (16) = happyShift action_23
+action_55 (17) = happyShift action_24
+action_55 (18) = happyShift action_25
+action_55 (19) = happyShift action_26
+action_55 (20) = happyShift action_27
+action_55 (21) = happyShift action_5
+action_55 (22) = happyShift action_6
+action_55 (25) = happyShift action_7
+action_55 (26) = happyShift action_8
+action_55 (27) = happyShift action_9
+action_55 (28) = happyShift action_10
+action_55 (4) = happyGoto action_15
+action_55 _ = happyReduce_16
+
+happyReduce_1 = happySpecReduce_1  4 happyReduction_1
 happyReduction_1 (HappyTerminal (TokNum happy_var_1))
-         =  HappyAbsSyn5
-                 (Num happy_var_1
-        )
+	 =  HappyAbsSyn4
+		 (Num happy_var_1
+	)
 happyReduction_1 _  = notHappyAtAll 
 
-happyReduce_2 = happySpecReduce_3  0# happyReduction_2
-happyReduction_2 (HappyAbsSyn5  happy_var_3)
-        _
-        (HappyAbsSyn5  happy_var_1)
-         =  HappyAbsSyn5
-                 (Sum happy_var_1 happy_var_3
-        )
+happyReduce_2 = happySpecReduce_3  4 happyReduction_2
+happyReduction_2 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (Sum happy_var_1 happy_var_3
+	)
 happyReduction_2 _ _ _  = notHappyAtAll 
 
-happyReduce_3 = happySpecReduce_3  0# happyReduction_3
-happyReduction_3 (HappyAbsSyn5  happy_var_3)
-        _
-        (HappyAbsSyn5  happy_var_1)
-         =  HappyAbsSyn5
-                 (Mult happy_var_1 happy_var_3
-        )
+happyReduce_3 = happySpecReduce_3  4 happyReduction_3
+happyReduction_3 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (Mult happy_var_1 happy_var_3
+	)
 happyReduction_3 _ _ _  = notHappyAtAll 
 
-happyReduce_4 = happySpecReduce_3  0# happyReduction_4
-happyReduction_4 (HappyAbsSyn5  happy_var_3)
-        _
-        (HappyAbsSyn5  happy_var_1)
-         =  HappyAbsSyn5
-                 (Sub happy_var_1 happy_var_3
-        )
+happyReduce_4 = happySpecReduce_3  4 happyReduction_4
+happyReduction_4 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (Sub happy_var_1 happy_var_3
+	)
 happyReduction_4 _ _ _  = notHappyAtAll 
 
-happyReduce_5 = happySpecReduce_3  0# happyReduction_5
-happyReduction_5 (HappyAbsSyn5  happy_var_3)
-        _
-        (HappyAbsSyn5  happy_var_1)
-         =  HappyAbsSyn5
-                 (Div happy_var_1 happy_var_3
-        )
+happyReduce_5 = happySpecReduce_3  4 happyReduction_5
+happyReduction_5 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (Div happy_var_1 happy_var_3
+	)
 happyReduction_5 _ _ _  = notHappyAtAll 
 
-happyReduce_6 = happySpecReduce_3  0# happyReduction_6
-happyReduction_6 _
-        (HappyAbsSyn5  happy_var_2)
-        _
-         =  HappyAbsSyn5
-                 (happy_var_2
-        )
+happyReduce_6 = happySpecReduce_3  4 happyReduction_6
+happyReduction_6 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (Equal happy_var_1 happy_var_3
+	)
 happyReduction_6 _ _ _  = notHappyAtAll 
 
-happyTerminalToTok term = case term of {
-        TokNum happy_dollar_dollar -> 2#;
-        TokSum -> 3#;
-        TokMult -> 4#;
-        TokOpenPar -> 5#;
-        TokClosePar -> 6#;
-        TokSub -> 7#;
-        TokDiv -> 8#;
-        _ -> -1#;
-        }
-{-# NOINLINE happyTerminalToTok #-}
+happyReduce_7 = happySpecReduce_3  4 happyReduction_7
+happyReduction_7 _
+	(HappyAbsSyn4  happy_var_2)
+	_
+	 =  HappyAbsSyn4
+		 (happy_var_2
+	)
+happyReduction_7 _ _ _  = notHappyAtAll 
 
-happyLex kend  _kmore []       = kend notHappyAtAll []
-happyLex _kend kmore  (tk:tks) = kmore (happyTerminalToTok tk) tk tks
-{-# INLINE happyLex #-}
+happyReduce_8 = happySpecReduce_3  4 happyReduction_8
+happyReduction_8 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (And happy_var_1 happy_var_3
+	)
+happyReduction_8 _ _ _  = notHappyAtAll 
 
-happyNewToken action sts stk = happyLex (\tk -> happyDoAction 9# notHappyAtAll action sts stk) (\i tk -> happyDoAction i tk action sts stk)
+happyReduce_9 = happySpecReduce_2  4 happyReduction_9
+happyReduction_9 (HappyAbsSyn4  happy_var_2)
+	_
+	 =  HappyAbsSyn4
+		 (Not happy_var_2
+	)
+happyReduction_9 _ _  = notHappyAtAll 
 
-happyReport 9# tk explist resume tks = happyReport' tks explist resume
-happyReport _ tk explist resume tks = happyReport' (tk:tks) explist (\tks -> resume (Happy_Prelude.tail tks))
+happyReduce_10 = happySpecReduce_3  4 happyReduction_10
+happyReduction_10 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (Or happy_var_1 happy_var_3
+	)
+happyReduction_10 _ _ _  = notHappyAtAll 
 
+happyReduce_11 = happySpecReduce_3  4 happyReduction_11
+happyReduction_11 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (Diff happy_var_1 happy_var_3
+	)
+happyReduction_11 _ _ _  = notHappyAtAll 
+
+happyReduce_12 = happySpecReduce_3  4 happyReduction_12
+happyReduction_12 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (Maior happy_var_1 happy_var_3
+	)
+happyReduction_12 _ _ _  = notHappyAtAll 
+
+happyReduce_13 = happySpecReduce_3  4 happyReduction_13
+happyReduction_13 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (Menor happy_var_1 happy_var_3
+	)
+happyReduction_13 _ _ _  = notHappyAtAll 
+
+happyReduce_14 = happySpecReduce_3  4 happyReduction_14
+happyReduction_14 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (MaiorIgual happy_var_1 happy_var_3
+	)
+happyReduction_14 _ _ _  = notHappyAtAll 
+
+happyReduce_15 = happySpecReduce_3  4 happyReduction_15
+happyReduction_15 (HappyAbsSyn4  happy_var_3)
+	_
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (MenorIgual happy_var_1 happy_var_3
+	)
+happyReduction_15 _ _ _  = notHappyAtAll 
+
+happyReduce_16 = happyReduce 6 4 happyReduction_16
+happyReduction_16 ((HappyAbsSyn4  happy_var_6) `HappyStk`
+	_ `HappyStk`
+	(HappyAbsSyn4  happy_var_4) `HappyStk`
+	_ `HappyStk`
+	(HappyAbsSyn4  happy_var_2) `HappyStk`
+	_ `HappyStk`
+	happyRest)
+	 = HappyAbsSyn4
+		 (If happy_var_2 happy_var_4 happy_var_6
+	) `HappyStk` happyRest
+
+happyReduce_17 = happySpecReduce_1  4 happyReduction_17
+happyReduction_17 _
+	 =  HappyAbsSyn4
+		 (Boolean True
+	)
+
+happyReduce_18 = happySpecReduce_1  4 happyReduction_18
+happyReduction_18 _
+	 =  HappyAbsSyn4
+		 (Boolean  False
+	)
+
+happyReduce_19 = happySpecReduce_1  4 happyReduction_19
+happyReduction_19 (HappyTerminal (TokVar happy_var_1))
+	 =  HappyAbsSyn4
+		 (Var happy_var_1
+	)
+happyReduction_19 _  = notHappyAtAll 
+
+happyReduce_20 = happyReduce 6 4 happyReduction_20
+happyReduction_20 ((HappyAbsSyn4  happy_var_6) `HappyStk`
+	_ `HappyStk`
+	(HappyAbsSyn5  happy_var_4) `HappyStk`
+	_ `HappyStk`
+	(HappyTerminal (TokVar happy_var_2)) `HappyStk`
+	_ `HappyStk`
+	happyRest)
+	 = HappyAbsSyn4
+		 (Lam happy_var_2 happy_var_4 happy_var_6
+	) `HappyStk` happyRest
+
+happyReduce_21 = happySpecReduce_2  4 happyReduction_21
+happyReduction_21 (HappyAbsSyn4  happy_var_2)
+	(HappyAbsSyn4  happy_var_1)
+	 =  HappyAbsSyn4
+		 (App happy_var_1 happy_var_2
+	)
+happyReduction_21 _ _  = notHappyAtAll 
+
+happyReduce_22 = happySpecReduce_1  5 happyReduction_22
+happyReduction_22 _
+	 =  HappyAbsSyn5
+		 (TInt
+	)
+
+happyReduce_23 = happySpecReduce_1  5 happyReduction_23
+happyReduction_23 _
+	 =  HappyAbsSyn5
+		 (TBool
+	)
+
+happyReduce_24 = happySpecReduce_3  5 happyReduction_24
+happyReduction_24 (HappyAbsSyn5  happy_var_3)
+	_
+	(HappyAbsSyn5  happy_var_1)
+	 =  HappyAbsSyn5
+		 (TFun happy_var_1 happy_var_3
+	)
+happyReduction_24 _ _ _  = notHappyAtAll 
+
+happyReduce_25 = happySpecReduce_3  5 happyReduction_25
+happyReduction_25 _
+	(HappyAbsSyn5  happy_var_2)
+	_
+	 =  HappyAbsSyn5
+		 (happy_var_2
+	)
+happyReduction_25 _ _ _  = notHappyAtAll 
+
+happyNewToken action sts stk [] =
+	action 35 35 notHappyAtAll (HappyState action) sts stk []
+
+happyNewToken action sts stk (tk:tks) =
+	let cont i = action i i tk (HappyState action) sts stk tks in
+	case tk of {
+	TokNum happy_dollar_dollar -> cont 6;
+	TokSum -> cont 7;
+	TokMult -> cont 8;
+	TokOpenPar -> cont 9;
+	TokClosePar -> cont 10;
+	TokSub -> cont 11;
+	TokDiv -> cont 12;
+	TokEqual -> cont 13;
+	TokDiff -> cont 14;
+	TokAnd -> cont 15;
+	TokOr -> cont 16;
+	TokMaior -> cont 17;
+	TokMaiorIgual -> cont 18;
+	TokMenor -> cont 19;
+	TokMenorIgual -> cont 20;
+	TokNot -> cont 21;
+	TokIf -> cont 22;
+	TokThen -> cont 23;
+	TokElse -> cont 24;
+	TokTrue -> cont 25;
+	TokFalse -> cont 26;
+	TokVar happy_dollar_dollar -> cont 27;
+	TokLam -> cont 28;
+	TokLet -> cont 29;
+	TokColon -> cont 30;
+	TokDot -> cont 31;
+	TokArrow -> cont 32;
+	TokTInt -> cont 33;
+	TokTBool -> cont 34;
+	_ -> happyError' ((tk:tks), [])
+	}
+
+happyError_ explist 35 tk tks = happyError' (tks, explist)
+happyError_ explist _ tk tks = happyError' ((tk:tks), explist)
 
 newtype HappyIdentity a = HappyIdentity a
 happyIdentity = HappyIdentity
 happyRunIdentity (HappyIdentity a) = a
 
-instance Happy_Prelude.Functor HappyIdentity where
+instance Functor HappyIdentity where
     fmap f (HappyIdentity a) = HappyIdentity (f a)
 
 instance Applicative HappyIdentity where
     pure  = HappyIdentity
     (<*>) = ap
-instance Happy_Prelude.Monad HappyIdentity where
+instance Monad HappyIdentity where
     return = pure
     (HappyIdentity p) >>= q = q p
 
-happyThen :: () => (HappyIdentity a) -> (a -> (HappyIdentity b)) -> (HappyIdentity b)
-happyThen = (Happy_Prelude.>>=)
-happyReturn :: () => a -> (HappyIdentity a)
-happyReturn = (Happy_Prelude.return)
-happyThen1 m k tks = (Happy_Prelude.>>=) m (\a -> k a tks)
-happyFmap1 f m tks = happyThen (m tks) (\a -> happyReturn (f a))
-happyReturn1 :: () => a -> b -> (HappyIdentity a)
-happyReturn1 = \a tks -> (Happy_Prelude.return) a
-happyReport' :: () => [(Token)] -> [Happy_Prelude.String] -> ([(Token)] -> (HappyIdentity a)) -> (HappyIdentity a)
-happyReport' = (\tokens expected resume -> HappyIdentity Happy_Prelude.$ (parseError) tokens)
-
-happyAbort :: () => [(Token)] -> (HappyIdentity a)
-happyAbort = Happy_Prelude.error "Called abort handler in non-resumptive parser"
-
+happyThen :: () => HappyIdentity a -> (a -> HappyIdentity b) -> HappyIdentity b
+happyThen = (>>=)
+happyReturn :: () => a -> HappyIdentity a
+happyReturn = (return)
+happyThen1 m k tks = (>>=) m (\a -> k a tks)
+happyReturn1 :: () => a -> b -> HappyIdentity a
+happyReturn1 = \a tks -> (return) a
+happyError' :: () => ([(Token)], [String]) -> HappyIdentity a
+happyError' = HappyIdentity . (\(tokens, _) -> parseError tokens)
 parser tks = happyRunIdentity happySomeParser where
- happySomeParser = happyThen (happyDoParse 0# tks) (\x -> case x of {HappyAbsSyn5 z -> happyReturn z; _other -> notHappyAtAll })
+ happySomeParser = happyThen (happyParse action_0 tks) (\x -> case x of {HappyAbsSyn4 z -> happyReturn z; _other -> notHappyAtAll })
 
 happySeq = happyDontSeq
 
 
 parseError :: [Token] -> a 
 parseError _ = error "Erro sintatico!"
+{-# LINE 1 "templates/GenericTemplate.hs" #-}
 -- $Id: GenericTemplate.hs,v 1.26 2005/01/14 14:47:22 simonmar Exp $
 
-#if !defined(__GLASGOW_HASKELL__)
-#  error This code isn't being built with GHC.
-#endif
 
--- Get WORDS_BIGENDIAN (if defined)
-#include "MachDeps.h"
 
--- Do not remove this comment. Required to fix CPP parsing when using GCC and a clang-compiled alex.
-#define LT(n,m) ((Happy_GHC_Exts.tagToEnum# (n Happy_GHC_Exts.<# m)) :: Happy_Prelude.Bool)
-#define GTE(n,m) ((Happy_GHC_Exts.tagToEnum# (n Happy_GHC_Exts.>=# m)) :: Happy_Prelude.Bool)
-#define EQ(n,m) ((Happy_GHC_Exts.tagToEnum# (n Happy_GHC_Exts.==# m)) :: Happy_Prelude.Bool)
-#define PLUS(n,m) (n Happy_GHC_Exts.+# m)
-#define MINUS(n,m) (n Happy_GHC_Exts.-# m)
-#define TIMES(n,m) (n Happy_GHC_Exts.*# m)
-#define NEGATE(n) (Happy_GHC_Exts.negateInt# (n))
 
-type Happy_Int = Happy_GHC_Exts.Int#
-data Happy_IntList = HappyCons Happy_Int Happy_IntList
 
-#define INVALID_TOK -1#
-#define ERROR_TOK 0#
-#define CATCH_TOK 1#
 
-#if defined(HAPPY_COERCE)
-#  define GET_ERROR_TOKEN(x)  (case Happy_GHC_Exts.unsafeCoerce# x of { (Happy_GHC_Exts.I# i) -> i })
-#  define MK_ERROR_TOKEN(i)   (Happy_GHC_Exts.unsafeCoerce# (Happy_GHC_Exts.I# i))
-#  define MK_TOKEN(x)         (happyInTok (x))
-#else
-#  define GET_ERROR_TOKEN(x)  (case x of { HappyErrorToken (Happy_GHC_Exts.I# i) -> i })
-#  define MK_ERROR_TOKEN(i)   (HappyErrorToken (Happy_GHC_Exts.I# i))
-#  define MK_TOKEN(x)         (HappyTerminal (x))
-#endif
 
-#if defined(HAPPY_DEBUG)
-#  define DEBUG_TRACE(s)    (happyTrace (s)) Happy_Prelude.$
-happyTrace string expr = Happy_System_IO_Unsafe.unsafePerformIO Happy_Prelude.$ do
-    Happy_System_IO.hPutStr Happy_System_IO.stderr string
-    Happy_Prelude.return expr
-#else
-#  define DEBUG_TRACE(s)    {- nothing -}
-#endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+data Happy_IntList = HappyCons Int Happy_IntList
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 infixr 9 `HappyStk`
 data HappyStk a = HappyStk a (HappyStk a)
@@ -232,7 +1021,7 @@ data HappyStk a = HappyStk a (HappyStk a)
 -----------------------------------------------------------------------------
 -- starting the parse
 
-happyDoParse start_state = happyNewToken start_state notHappyAtAll notHappyAtAll
+happyParse start_state = happyNewToken start_state notHappyAtAll notHappyAtAll
 
 -----------------------------------------------------------------------------
 -- Accepting the parse
@@ -240,438 +1029,225 @@ happyDoParse start_state = happyNewToken start_state notHappyAtAll notHappyAtAll
 -- If the current token is ERROR_TOK, it means we've just accepted a partial
 -- parse (a %partial parser).  We must ignore the saved token on the top of
 -- the stack in this case.
-happyAccept ERROR_TOK tk st sts (_ `HappyStk` ans `HappyStk` _) =
+happyAccept (1) tk st sts (_ `HappyStk` ans `HappyStk` _) =
         happyReturn1 ans
-happyAccept j tk st sts (HappyStk ans _) =
-        (happyTcHack j (happyTcHack st)) (happyReturn1 ans)
+happyAccept j tk st sts (HappyStk ans _) = 
+         (happyReturn1 ans)
 
 -----------------------------------------------------------------------------
 -- Arrays only: do the next action
 
-happyDoAction i tk st =
-  DEBUG_TRACE("state: " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# st) Happy_Prelude.++
-              ",\ttoken: " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# i) Happy_Prelude.++
-              ",\taction: ")
-  case happyDecodeAction (happyNextAction i st) of
-    HappyFail             -> DEBUG_TRACE("failing.\n")
-                             happyFail i tk st
-    HappyAccept           -> DEBUG_TRACE("accept.\n")
-                             happyAccept i tk st
-    HappyReduce rule      -> DEBUG_TRACE("reduce (rule " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# rule) Happy_Prelude.++ ")")
-                             (happyReduceArr Happy_Data_Array.! (Happy_GHC_Exts.I# rule)) i tk st
-    HappyShift  new_state -> DEBUG_TRACE("shift, enter state " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# new_state) Happy_Prelude.++ "\n")
-                             happyShift new_state i tk st
 
-{-# INLINE happyNextAction #-}
-happyNextAction i st = case happyIndexActionTable i st of
-  Happy_Prelude.Just (Happy_GHC_Exts.I# act) -> act
-  Happy_Prelude.Nothing                      -> happyIndexOffAddr happyDefActions st
 
-{-# INLINE happyIndexActionTable #-}
-happyIndexActionTable i st
-  | GTE(i, 0#), GTE(off, 0#), EQ(happyIndexOffAddr happyCheck off, i)
-  -- i >= 0:   Guard against INVALID_TOK (do the default action, which ultimately errors)
-  -- off >= 0: Otherwise it's a default action
-  -- equality check: Ensure that the entry in the compressed array is owned by st
-  = Happy_Prelude.Just (Happy_GHC_Exts.I# (happyIndexOffAddr happyTable off))
-  | Happy_Prelude.otherwise
-  = Happy_Prelude.Nothing
-  where
-    off = PLUS(happyIndexOffAddr happyActOffsets st, i)
 
-data HappyAction
-  = HappyFail
-  | HappyAccept
-  | HappyReduce Happy_Int -- rule number
-  | HappyShift Happy_Int  -- new state
-  deriving Happy_Prelude.Show
 
-{-# INLINE happyDecodeAction #-}
-happyDecodeAction :: Happy_Int -> HappyAction
-happyDecodeAction  0#                        = HappyFail
-happyDecodeAction -1#                        = HappyAccept
-happyDecodeAction action | LT(action, 0#)    = HappyReduce NEGATE(PLUS(action, 1#))
-                         | Happy_Prelude.otherwise = HappyShift MINUS(action, 1#)
 
-{-# INLINE happyIndexGotoTable #-}
-happyIndexGotoTable nt st = happyIndexOffAddr happyTable off
-  where
-    off = PLUS(happyIndexOffAddr happyGotoOffsets st, nt)
 
-{-# INLINE happyIndexOffAddr #-}
-happyIndexOffAddr :: HappyAddr -> Happy_Int -> Happy_Int
-happyIndexOffAddr (HappyA# arr) off =
-#if __GLASGOW_HASKELL__ >= 901
-  Happy_GHC_Exts.int32ToInt# -- qualified import because it doesn't exist on older GHC's
-#endif
-#ifdef WORDS_BIGENDIAN
-  -- The CI of `alex` tests this code path
-  (Happy_GHC_Exts.word32ToInt32# (Happy_GHC_Exts.wordToWord32# (Happy_GHC_Exts.byteSwap32# (Happy_GHC_Exts.word32ToWord# (Happy_GHC_Exts.int32ToWord32#
-#endif
-  (Happy_GHC_Exts.indexInt32OffAddr# arr off)
-#ifdef WORDS_BIGENDIAN
-  )))))
-#endif
 
-happyIndexRuleArr :: Happy_Int -> (# Happy_Int, Happy_Int #)
-happyIndexRuleArr r = (# nt, len #)
-  where
-    !(Happy_GHC_Exts.I# n_starts) = happy_n_starts
-    offs = TIMES(MINUS(r,n_starts),2#)
-    nt = happyIndexOffAddr happyRuleArr offs
-    len = happyIndexOffAddr happyRuleArr PLUS(offs,1#)
 
-data HappyAddr = HappyA# Happy_GHC_Exts.Addr#
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+indexShortOffAddr arr off = arr Happy_Data_Array.! off
+
+
+{-# INLINE happyLt #-}
+happyLt x y = (x < y)
+
+
+
+
+
+
+readArrayBit arr bit =
+    Bits.testBit (indexShortOffAddr arr (bit `div` 16)) (bit `mod` 16)
+
+
+
+
+
+
+-----------------------------------------------------------------------------
+-- HappyState data type (not arrays)
+
+
+
+newtype HappyState b c = HappyState
+        (Int ->                    -- token number
+         Int ->                    -- token number (yes, again)
+         b ->                           -- token semantic value
+         HappyState b c ->              -- current state
+         [HappyState b c] ->            -- state stack
+         c)
+
+
 
 -----------------------------------------------------------------------------
 -- Shifting a token
 
-happyShift new_state ERROR_TOK tk st sts stk@(x `HappyStk` _) =
-     -- See "Error Fixup" below
-     let i = GET_ERROR_TOKEN(x) in
-     DEBUG_TRACE("shifting the error token")
-     happyDoAction i tk new_state (HappyCons st sts) stk
+happyShift new_state (1) tk st sts stk@(x `HappyStk` _) =
+     let i = (case x of { HappyErrorToken (i) -> i }) in
+--     trace "shifting the error token" $
+     new_state i i tk (HappyState (new_state)) ((st):(sts)) (stk)
 
 happyShift new_state i tk st sts stk =
-     happyNewToken new_state (HappyCons st sts) (MK_TOKEN(tk) `HappyStk` stk)
+     happyNewToken new_state ((st):(sts)) ((HappyTerminal (tk))`HappyStk`stk)
 
 -- happyReduce is specialised for the common cases.
 
-happySpecReduce_0 nt fn j tk st sts stk
-     = happySeq fn (happyGoto nt j tk st (HappyCons st sts) (fn `HappyStk` stk))
+happySpecReduce_0 i fn (1) tk st sts stk
+     = happyFail [] (1) tk st sts stk
+happySpecReduce_0 nt fn j tk st@((HappyState (action))) sts stk
+     = action nt j tk st ((st):(sts)) (fn `HappyStk` stk)
 
-happySpecReduce_1 nt fn j tk old_st sts@(HappyCons st _) (v1 `HappyStk` stk')
+happySpecReduce_1 i fn (1) tk st sts stk
+     = happyFail [] (1) tk st sts stk
+happySpecReduce_1 nt fn j tk _ sts@(((st@(HappyState (action))):(_))) (v1`HappyStk`stk')
      = let r = fn v1 in
-       happyTcHack old_st (happySeq r (happyGoto nt j tk st sts (r `HappyStk` stk')))
+       happySeq r (action nt j tk st sts (r `HappyStk` stk'))
 
-happySpecReduce_2 nt fn j tk old_st
-  (HappyCons _ sts@(HappyCons st _))
-  (v1 `HappyStk` v2 `HappyStk` stk')
+happySpecReduce_2 i fn (1) tk st sts stk
+     = happyFail [] (1) tk st sts stk
+happySpecReduce_2 nt fn j tk _ ((_):(sts@(((st@(HappyState (action))):(_))))) (v1`HappyStk`v2`HappyStk`stk')
      = let r = fn v1 v2 in
-       happyTcHack old_st (happySeq r (happyGoto nt j tk st sts (r `HappyStk` stk')))
+       happySeq r (action nt j tk st sts (r `HappyStk` stk'))
 
-happySpecReduce_3 nt fn j tk old_st
-  (HappyCons _ (HappyCons _ sts@(HappyCons st _)))
-  (v1 `HappyStk` v2 `HappyStk` v3 `HappyStk` stk')
+happySpecReduce_3 i fn (1) tk st sts stk
+     = happyFail [] (1) tk st sts stk
+happySpecReduce_3 nt fn j tk _ ((_):(((_):(sts@(((st@(HappyState (action))):(_))))))) (v1`HappyStk`v2`HappyStk`v3`HappyStk`stk')
      = let r = fn v1 v2 v3 in
-       happyTcHack old_st (happySeq r (happyGoto nt j tk st sts (r `HappyStk` stk')))
+       happySeq r (action nt j tk st sts (r `HappyStk` stk'))
 
+happyReduce k i fn (1) tk st sts stk
+     = happyFail [] (1) tk st sts stk
 happyReduce k nt fn j tk st sts stk
-     = case happyDrop MINUS(k,(1# :: Happy_Int)) sts of
-         sts1@(HappyCons st1 _) ->
-                let r = fn stk in -- it doesn't hurt to always seq here...
-                st `happyTcHack` happyDoSeq r (happyGoto nt j tk st1 sts1 r)
+     = case happyDrop (k - ((1) :: Int)) sts of
+         sts1@(((st1@(HappyState (action))):(_))) ->
+                let r = fn stk in  -- it doesn't hurt to always seq here...
+                happyDoSeq r (action nt j tk st1 sts1 r)
 
+happyMonadReduce k nt fn (1) tk st sts stk
+     = happyFail [] (1) tk st sts stk
 happyMonadReduce k nt fn j tk st sts stk =
-      case happyDrop k (HappyCons st sts) of
-        sts1@(HappyCons st1 _) ->
+      case happyDrop k ((st):(sts)) of
+        sts1@(((st1@(HappyState (action))):(_))) ->
           let drop_stk = happyDropStk k stk in
-          j `happyTcHack` happyThen1 (fn stk tk)
-                                     (\r -> happyGoto nt j tk st1 sts1 (r `HappyStk` drop_stk))
+          happyThen1 (fn stk tk) (\r -> action nt j tk st1 sts1 (r `HappyStk` drop_stk))
 
+happyMonad2Reduce k nt fn (1) tk st sts stk
+     = happyFail [] (1) tk st sts stk
 happyMonad2Reduce k nt fn j tk st sts stk =
-      case happyDrop k (HappyCons st sts) of
-        sts1@(HappyCons st1 _) ->
-          let drop_stk = happyDropStk k stk
-              off = happyIndexOffAddr happyGotoOffsets st1
-              off_i = PLUS(off, nt)
-              new_state = happyIndexOffAddr happyTable off_i
+      case happyDrop k ((st):(sts)) of
+        sts1@(((st1@(HappyState (action))):(_))) ->
+         let drop_stk = happyDropStk k stk
+
+
+
+
+
+             _ = nt :: Int
+             new_state = action
+
           in
-            j `happyTcHack` happyThen1 (fn stk tk)
-                                       (\r -> happyNewToken new_state sts1 (r `HappyStk` drop_stk))
+          happyThen1 (fn stk tk) (\r -> happyNewToken new_state sts1 (r `HappyStk` drop_stk))
 
-happyDrop 0# l               = l
-happyDrop n  (HappyCons _ t) = happyDrop MINUS(n,(1# :: Happy_Int)) t
+happyDrop (0) l = l
+happyDrop n ((_):(t)) = happyDrop (n - ((1) :: Int)) t
 
-happyDropStk 0# l                 = l
-happyDropStk n  (x `HappyStk` xs) = happyDropStk MINUS(n,(1#::Happy_Int)) xs
+happyDropStk (0) l = l
+happyDropStk n (x `HappyStk` xs) = happyDropStk (n - ((1)::Int)) xs
 
 -----------------------------------------------------------------------------
 -- Moving to a new state after a reduction
 
-happyGoto nt j tk st =
-   DEBUG_TRACE(", goto state " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# new_state) Happy_Prelude.++ "\n")
-   happyDoAction j tk new_state
-  where new_state = happyIndexGotoTable nt st
 
-{- Note [Error recovery]
-~~~~~~~~~~~~~~~~~~~~~~~~
-When there is no applicable action for the current lookahead token `tk`,
-happy enters error recovery mode. Depending on whether the grammar file
-declares the two action form `%error { abort } { report }` for
-    Resumptive Error Handling,
-it works in one (not resumptive) or two phases (resumptive):
 
- 1. Fixup mode:
-    Try to see if there is an action for the error token ERROR_TOK. If there
-    is, do *not* emit an error and pretend instead that an `error` token was
-    inserted.
-    When there is no ERROR_TOK action, report an error.
 
-    In non-resumptive error handling, calling the single error handler
-    (e.g. `happyError`) will throw an exception and abort the parser.
-    However, in resumptive error handling we enter *error resumption mode*.
 
- 2. Error resumption mode:
-    After reporting the error (with `report`), happy will attempt to find
-    a good state stack to resume parsing in.
-    For each candidate stack, it discards input until one of the candidates
-    resumes (i.e. shifts the current input).
-    If no candidate resumes before the end of input, resumption failed and
-    calls the `abort` function, to much the same effect as in non-resumptive
-    error handling.
 
-    Candidate stacks are declared by the grammar author using the special
-    `catch` terminal and called "catch frames".
-    This mechanism is described in detail in Note [happyResume].
 
-The `catch` resumption mechanism (2) is what usually is associated with
-`error` in `bison` or `menhir`. Since `error` is used for the Fixup mechanism
-(1) above, we call the corresponding token `catch`.
-Furthermore, in constrast to `bison`, our implementation of `catch`
-non-deterministically considers multiple catch frames on the stack for
-resumption (See Note [Multiple catch frames]).
 
-Note [happyResume]
-~~~~~~~~~~~~~~~~~~
-`happyResume` implements the resumption mechanism from Note [Error recovery].
-It is best understood by example. Consider
 
-Exp :: { String }
-Exp : '1'                { "1" }
-    | catch              { "catch" }
-    | Exp '+' Exp %shift { $1 Happy_Prelude.++ " + " Happy_Prelude.++ $3 } -- %shift: associate 1 + 1 + 1 to the right
-    | '(' Exp ')'        { "(" Happy_Prelude.++ $2 Happy_Prelude.++ ")" }
+happyGoto action j tk st = action j j tk (HappyState action)
 
-The idea of the use of `catch` here is that upon encountering a parse error
-during expression parsing, we can gracefully degrade using the `catch` rule,
-still producing a partial syntax tree and keep on parsing to find further
-syntax errors.
 
-Let's trace the parser state for input 11+1, which will error out after shifting 1.
-After shifting, we have the following item stack (growing downwards and omitting
-transitive closure items):
+-----------------------------------------------------------------------------
+-- Error recovery (ERROR_TOK is the error token)
 
-  State 0: %start_parseExp -> . Exp
-  State 5: Exp -> '1' .
+-- parse error if we are in recovery and we fail again
+happyFail explist (1) tk old_st _ stk@(x `HappyStk` _) =
+     let i = (case x of { HappyErrorToken (i) -> i }) in
+--      trace "failing" $ 
+        happyError_ explist i tk
 
-(Stack as a list of state numbers: [5,0].)
-As Note [Error recovery] describes, we will first try Fixup mode.
-That fails because no production can shift the `error` token.
-Next we try Error resumption mode. This works as follows:
+{-  We don't need state discarding for our restricted implementation of
+    "error".  In fact, it can cause some bogus parses, so I've disabled it
+    for now --SDM
 
-  1. Pop off the item stack until we find an item that can shift the `catch`
-     token. (Implemented in `pop_items`.)
-       * State 5 cannot shift catch. Pop.
-       * State 0 can shift catch, which would transition into
-          State 4: Exp -> catch .
-     So record the *stack* `[4,0]` after doing the shift transition.
-     We call this a *catch frame*, where the top is a *catch state*,
-     corresponding to an item in which we just shifted a `catch` token.
-     There can be multiple such catch stacks, see Note [Multiple catch frames].
-
-  2. Discard tokens from the input until the lookahead can be shifted in one
-     of the catch stacks. (Implemented in `discard_input_until_exp` and
-     `some_catch_state_shifts`.)
-       * We cannot shift the current lookahead '1' in state 4, so we discard
-       * We *can* shift the next lookahead '+' in state 4, but only after
-         reducing, which pops State 4 and goes to State 3:
-           State 3: %start_parseExp -> Exp .
-                    Exp -> Exp . '+' Exp
-         Here we can shift '+'.
-     As you can see, to implement this machinery we need to simulate
-     the operation of the LALR automaton, especially reduction
-     (`happySimulateReduce`).
-
-Note [Multiple catch frames]
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-For fewer spurious error messages, it can be beneficial to trace multiple catch
-items. Consider
-
-Exp : '1'
-    | catch
-    | Exp '+' Exp %shift
-    | '(' Exp ')'
-
-Let's trace the parser state for input (;+1, which will error out after shifting (.
-After shifting, we have the following item stack (growing downwards):
-
-  State 0: %start_parseExp -> . Exp
-  State 6: Exp -> '(' . Exp ')'
-
-Upon error, we want to find items in the stack which can shift a catch token.
-Note that both State 0 and State 6 can shift a catch token, transitioning into
-  State 4: Exp -> catch .
-Hence we record the catch frames `[4,6,0]` and `[4,0]` for possible resumption.
-
-Which catch frame do we pick for resumption?
-Note that resuming catch frame `[4,0]` will parse as "catch+1", whereas
-resuming the innermost frame `[4,6,0]` corresponds to parsing "(catch+1".
-The latter would keep discarding input until the closing ')' is found.
-So we will discard + and 1, leading to a spurious syntax error at the end of
-input, aborting the parse and never producing a partial syntax tree. Bad!
-
-It is far preferable to resume with catch frame `[4,0]`, where we can resume
-successfully on input +, so that is what we do.
-
-In general, we pick the catch frame for resumption that discards the least
-amount of input for a successful shift, preferring the topmost such catch frame.
+-- discard a state
+happyFail  ERROR_TOK tk old_st CONS(HAPPYSTATE(action),sts) 
+                                                (saved_tok `HappyStk` _ `HappyStk` stk) =
+--      trace ("discarding state, depth " ++ show (length stk))  $
+        DO_ACTION(action,ERROR_TOK,tk,sts,(saved_tok`HappyStk`stk))
 -}
 
--- happyFail :: Happy_Int -> Token -> Happy_Int -> _
--- This function triggers Note [Error recovery].
--- If the current token is ERROR_TOK, phase (1) has failed and we might try
--- phase (2).
-happyFail ERROR_TOK = happyFixupFailed
-happyFail i         = happyTryFixup i
-
--- Enter Error Fixup (see Note [Error recovery]):
--- generate an error token, save the old token and carry on.
--- When a `happyShift` accepts the error token, we will pop off the error token
--- to resume parsing with the current lookahead `i`.
-happyTryFixup i tk action sts stk =
-  DEBUG_TRACE("entering `error` fixup.\n")
-  happyDoAction ERROR_TOK tk action sts (MK_ERROR_TOKEN(i) `HappyStk` stk)
-  -- NB: `happyShift` will simply pop the error token and carry on with
-  --     `tk`. Hence we don't change `tk` in the call here
-
--- See Note [Error recovery], phase (2).
--- Enter resumption mode after reporting the error by calling `happyResume`.
-happyFixupFailed tk st sts (x `HappyStk` stk) =
-  let i = GET_ERROR_TOKEN(x) in
-  DEBUG_TRACE("`error` fixup failed.\n")
-  let resume   = happyResume i tk st sts stk
-      expected = happyExpectedTokens st sts in
-  happyReport i tk expected resume
-
--- happyResume :: Happy_Int -> Token -> Happy_Int -> _
--- See Note [happyResume]
-happyResume i tk st sts stk = pop_items [] st sts stk
-  where
-    !(Happy_GHC_Exts.I# n_starts) = happy_n_starts   -- this is to test whether we have a start token
-    !(Happy_GHC_Exts.I# eof_i) = happy_n_terms Happy_Prelude.- 1   -- this is the token number of the EOF token
-    happy_list_to_list :: Happy_IntList -> [Happy_Prelude.Int]
-    happy_list_to_list (HappyCons st sts)
-      | LT(st, n_starts)
-      = [(Happy_GHC_Exts.I# st)]
-      | Happy_Prelude.otherwise
-      = (Happy_GHC_Exts.I# st) : happy_list_to_list sts
-
-    -- See (1) of Note [happyResume]
-    pop_items catch_frames st sts stk
-      | LT(st, n_starts)
-      = DEBUG_TRACE("reached start state " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# st) Happy_Prelude.++ ", ")
-        if Happy_Prelude.null catch_frames_new
-          then DEBUG_TRACE("no resumption.\n")
-               happyAbort
-          else DEBUG_TRACE("now discard input, trying to anchor in states " Happy_Prelude.++ Happy_Prelude.show (Happy_Prelude.map (happy_list_to_list . Happy_Prelude.fst) (Happy_Prelude.reverse catch_frames_new)) Happy_Prelude.++ ".\n")
-               discard_input_until_exp i tk (Happy_Prelude.reverse catch_frames_new)
-      | (HappyCons st1 sts1) <- sts, _ `HappyStk` stk1 <- stk
-      = pop_items catch_frames_new st1 sts1 stk1
-      where
-        !catch_frames_new
-          | HappyShift new_state <- happyDecodeAction (happyNextAction CATCH_TOK st)
-          , DEBUG_TRACE("can shift catch token in state " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# st) Happy_Prelude.++ ", into state " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# new_state) Happy_Prelude.++ "\n")
-            Happy_Prelude.null (Happy_Prelude.filter (\(HappyCons _ (HappyCons h _),_) -> EQ(st,h)) catch_frames)
-          = (HappyCons new_state (HappyCons st sts), MK_ERROR_TOKEN(i) `HappyStk` stk):catch_frames -- MK_ERROR_TOKEN(i) is just some dummy that should not be accessed by user code
-          | Happy_Prelude.otherwise
-          = DEBUG_TRACE("already shifted or can't shift catch in " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# st) Happy_Prelude.++ "\n")
-            catch_frames
-
-    -- See (2) of Note [happyResume]
-    discard_input_until_exp i tk catch_frames
-      | Happy_Prelude.Just (HappyCons st (HappyCons catch_st sts), catch_frame) <- some_catch_state_shifts i catch_frames
-      = DEBUG_TRACE("found expected token in state " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# st) Happy_Prelude.++ " after shifting from " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# catch_st) Happy_Prelude.++ ": " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# i) Happy_Prelude.++ "\n")
-        happyDoAction i tk st (HappyCons catch_st sts) catch_frame
-      | EQ(i,eof_i) -- is i EOF?
-      = DEBUG_TRACE("reached EOF, cannot resume. abort parse :(\n")
-        happyAbort
-      | Happy_Prelude.otherwise
-      = DEBUG_TRACE("discard token " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# i) Happy_Prelude.++ "\n")
-        happyLex (\eof_tk -> discard_input_until_exp eof_i eof_tk catch_frames) -- eof
-                 (\i tk   -> discard_input_until_exp i tk catch_frames)         -- not eof
-
-    some_catch_state_shifts _ [] = DEBUG_TRACE("no catch state could shift.\n") Happy_Prelude.Nothing
-    some_catch_state_shifts i catch_frames@(((HappyCons st sts),_):_) = try_head i st sts catch_frames
-      where
-        try_head i st sts catch_frames = -- PRECONDITION: head catch_frames = (HappyCons st sts)
-          DEBUG_TRACE("trying token " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# i) Happy_Prelude.++ " in state " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# st) Happy_Prelude.++ ": ")
-          case happyDecodeAction (happyNextAction i st) of
-            HappyFail     -> DEBUG_TRACE("fail.\n")   some_catch_state_shifts i (Happy_Prelude.tail catch_frames)
-            HappyAccept   -> DEBUG_TRACE("accept.\n") Happy_Prelude.Just (Happy_Prelude.head catch_frames)
-            HappyShift _  -> DEBUG_TRACE("shift.\n")  Happy_Prelude.Just (Happy_Prelude.head catch_frames)
-            HappyReduce r -> case happySimulateReduce r st sts of
-              (HappyCons st1 sts1) -> try_head i st1 sts1 catch_frames
-
-happySimulateReduce r st sts =
-  DEBUG_TRACE("simulate reduction of rule " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# r) Happy_Prelude.++ ", ")
-  let (# nt, len #) = happyIndexRuleArr r in
-  DEBUG_TRACE("nt " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# nt) Happy_Prelude.++ ", len: " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# len) Happy_Prelude.++ ", new_st ")
-  let !(sts1@(HappyCons st1 _)) = happyDrop len (HappyCons st sts)
-      new_st = happyIndexGotoTable nt st1 in
-  DEBUG_TRACE(Happy_Prelude.show (Happy_GHC_Exts.I# new_st) Happy_Prelude.++ ".\n")
-  (HappyCons new_st sts1)
-
-happyTokenToString :: Happy_Prelude.Int -> Happy_Prelude.String
-happyTokenToString i = happyTokenStrings Happy_Prelude.!! (i Happy_Prelude.- 2) -- 2: errorTok, catchTok
-
-happyExpectedTokens :: Happy_Int -> Happy_IntList -> [Happy_Prelude.String]
--- Upon a parse error, we want to suggest tokens that are expected in that
--- situation. This function computes such tokens.
--- It works by examining the top of the state stack.
--- For every token number that does a shift transition, record that token number.
--- For every token number that does a reduce transition, simulate that reduction
--- on the state state stack and repeat.
--- The recorded token numbers are then formatted with 'happyTokenToString' and
--- returned.
-happyExpectedTokens st sts =
-  DEBUG_TRACE("constructing expected tokens.\n")
-  Happy_Prelude.map happyTokenToString (search_shifts st sts [])
-  where
-    search_shifts st sts shifts = Happy_Prelude.foldr (add_action st sts) shifts (distinct_actions st)
-    add_action st sts (Happy_GHC_Exts.I# i, Happy_GHC_Exts.I# act) shifts =
-      DEBUG_TRACE("found action in state " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# st) Happy_Prelude.++ ", input " Happy_Prelude.++ Happy_Prelude.show (Happy_GHC_Exts.I# i) Happy_Prelude.++ ", " Happy_Prelude.++ Happy_Prelude.show (happyDecodeAction act) Happy_Prelude.++ "\n")
-      case happyDecodeAction act of
-        HappyFail     -> shifts
-        HappyAccept   -> shifts -- This would always be %eof or error... Not helpful
-        HappyShift _  -> Happy_Prelude.insert (Happy_GHC_Exts.I# i) shifts
-        HappyReduce r -> case happySimulateReduce r st sts of
-          (HappyCons st1 sts1) -> search_shifts st1 sts1 shifts
-    distinct_actions st
-      -- The (token number, action) pairs of all actions in the given state
-      = ((-1), (Happy_GHC_Exts.I# (happyIndexOffAddr happyDefActions st)))
-      : [ (i, act) | i <- [begin_i..happy_n_terms], act <- get_act row_off i ]
-      where
-        row_off = happyIndexOffAddr happyActOffsets st
-        begin_i = 2 -- +2: errorTok,catchTok
-    get_act off (Happy_GHC_Exts.I# i) -- happyIndexActionTable with cached row offset
-      | let off_i = PLUS(off,i)
-      , GTE(off_i,0#)
-      , EQ(happyIndexOffAddr happyCheck off_i,i)
-      = [(Happy_GHC_Exts.I# (happyIndexOffAddr happyTable off_i))]
-      | Happy_Prelude.otherwise
-      = []
+-- Enter error recovery: generate an error token,
+--                       save the old token and carry on.
+happyFail explist i tk (HappyState (action)) sts stk =
+--      trace "entering error recovery" $
+        action (1) (1) tk (HappyState (action)) sts ((HappyErrorToken (i)) `HappyStk` stk)
 
 -- Internal happy errors:
 
 notHappyAtAll :: a
-notHappyAtAll = Happy_Prelude.error "Internal Happy parser panic. This is not supposed to happen! Please open a bug report at https://github.com/haskell/happy/issues.\n"
+notHappyAtAll = error "Internal Happy error\n"
 
 -----------------------------------------------------------------------------
 -- Hack to get the typechecker to accept our action functions
 
-happyTcHack :: Happy_Int -> a -> a
-happyTcHack x y = y
-{-# INLINE happyTcHack #-}
+
+
+
+
+
 
 -----------------------------------------------------------------------------
--- Seq-ing.  If the --strict flag is given, then Happy emits
+-- Seq-ing.  If the --strict flag is given, then Happy emits 
 --      happySeq = happyDoSeq
 -- otherwise it emits
 --      happySeq = happyDontSeq
 
 happyDoSeq, happyDontSeq :: a -> b -> b
-happyDoSeq   a b = a `Happy_GHC_Exts.seq` b
+happyDoSeq   a b = a `seq` b
 happyDontSeq a b = b
 
 -----------------------------------------------------------------------------
@@ -679,12 +1255,13 @@ happyDontSeq a b = b
 -- of deciding to inline happyGoto everywhere, which increases the size of
 -- the generated parser quite a bit.
 
-{-# NOINLINE happyDoAction #-}
-{-# NOINLINE happyTable #-}
-{-# NOINLINE happyCheck #-}
-{-# NOINLINE happyActOffsets #-}
-{-# NOINLINE happyGotoOffsets #-}
-{-# NOINLINE happyDefActions #-}
+
+
+
+
+
+
+
 
 {-# NOINLINE happyShift #-}
 {-# NOINLINE happySpecReduce_0 #-}

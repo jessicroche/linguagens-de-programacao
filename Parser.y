@@ -32,8 +32,14 @@ import Lexer
     var     { TokVar $$ }
     'lam'   { TokLam }
     'let'   { TokLet }
+    ':'     { TokColon }
+    '.'     { TokDot }
+    '->'    { TokArrow }
+    'Int'   { TokTInt }
+    'Bool'  { TokTBool }
 
 
+%right '.' 'else'
 %left '||'
 %left '&&'
 %left '=='
@@ -42,11 +48,12 @@ import Lexer
 %left '<'
 %left '>='
 %left '<='
-%left '+'
-%left '-'
-%left '*'
-%left '/'
+%left '+' '-'
+%left '*' '/'
 %left '!'
+%right '->'
+%nonassoc num var 'true' 'false' '(' 'lam' 'if'
+%left APP
 
 %% 
 
@@ -69,7 +76,13 @@ Exp : num               { Num $1 }
     | 'true'  { Boolean True }
     | 'false' { Boolean  False }
     | var { Var $1 }
+    | 'lam' var ':' Ty '.' Exp   { Lam $2 $4 $6 }
+    | Exp Exp %prec APP          { App $1 $2 }
     
+Ty : 'Int'          { TInt }
+   | 'Bool'         { TBool }
+   | Ty '->' Ty     { TFun $1 $3 }
+   | '(' Ty ')'     { $2 }
 
 { 
 parseError :: [Token] -> a 
