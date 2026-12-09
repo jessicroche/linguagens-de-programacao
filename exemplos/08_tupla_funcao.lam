@@ -1,0 +1,1 @@
+(lam p : (Int, Int) . fst p) (1,2)
